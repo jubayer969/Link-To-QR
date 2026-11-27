@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7ff">
+  <title>Link to QR Code</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #17213b;
+      background: #f5f7ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      background:
+        radial-gradient(ellipse at 12% 10%, rgba(196, 210, 255, .55), transparent 35%),
+        radial-gradient(ellipse at 90% 85%, rgba(211, 199, 255, .45), transparent 32%),
+        #f5f7ff;
+    }
+
+    .card {
+      width: min(100%, 760px);
+      padding: 38px;
+      border: 1px solid rgba(226, 231, 245, .9);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 24px 70px rgba(39, 54, 105, .12);
+    }
+
+    .brand {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      margin-bottom: 22px;
+      border-radius: 18px;
+      color: #fff;
+      background: linear-gradient(140deg, #6558e8, #8b65ed);
+      box-shadow: 0 10px 24px rgba(101, 88, 232, .25);
+    }
+
+    .brand svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 6vw, 2rem);
+      letter-spacing: -.04em;
+    }
+
+    .intro {
+      margin: 10px 0 28px;
+      color: #68728c;
+      font-size: .98rem;
+      line-height: 1.7;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 9px;
+      font-size: .91rem;
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 132px;
+      padding: 14px 15px;
+      border: 1px solid #dfe4f0;
+      border-radius: 12px;
+      outline: none;
+      color: #17213b;
+      background: #fff;
+      font: inherit;
+      line-height: 1.55;
+      resize: vertical;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    textarea::placeholder {
+      color: #a0a8ba;
+    }
+
+    textarea:focus {
+      border-color: #7869e9;
+      box-shadow: 0 0 0 4px rgba(120, 105, 233, .12);
+    }
+
+    button {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      background: linear-gradient(100deg, #6558e8, #8065e9);
+      box-shadow: 0 9px 20px rgba(101, 88, 232, .2);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s, box-shadow .18s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(101, 88, 232, .28);
+    }
+
+    button:focus-visible,
+    .download:focus-visible {
+      outline: 3px solid #b7adff;
+      outline-offset: 3px;
+    }
+
+    .message {
+      min-height: 24px;
+      margin: 10px 0 0;
+      color: #bd354b;
+      font-size: .88rem;
+    }
+
+    .message[data-state="success"] {
+      color: #28794e;
+    }
+
+    .result {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+      align-items: start;
+      gap: 16px;
+      margin-top: 18px;
+      padding-top: 22px;
+      border-top: 1px solid #edf0f7;
+    }
+
+    .result[hidden] {
+      display: none;
+    }
+
+    .qr-item {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 18px 14px;
+      border: 1px solid #edf0f7;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .qr-item h2 {
+      margin: 0;
+      color: #35405c;
+      font-size: .98rem;
+    }
+
+    .qr-item-url {
+      width: 100%;
+      margin: 0;
+      color: #68728c;
+      font-size: .82rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .qr-frame {
+      display: grid;
+      width: 192px;
+      height: 192px;
+      place-items: center;
+      border: 1px solid #e8ebf3;
+      border-radius: 15px;
+      background: #fff;
+    }
+
+    .qr-code-image-container {
+      display: grid;
+      width: 160px;
+      height: 160px;
+      place-items: center;
+    }
+
+    .qr-code-image-container canvas,
+    .qr-code-image-container img {
+      display: block;
+      width: 160px;
+      height: 160px;
+    }
+
+    .download {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 17px;
+      border: 1px solid #e1e4f0;
+      border-radius: 10px;
+      color: #5146ca;
+      background: #f8f7ff;
+      font-size: .92rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .18s;
+    }
+
+    .download:hover {
+      background: #efedff;
+    }
+
+    .zip-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .zip-actions[hidden] {
+      display: none;
+    }
+
+    .zip-button {
+      width: auto;
+      min-height: 46px;
+      margin: 0;
+      padding: 0 18px;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: .7;
+    }
+
+    .download svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .note {
+      margin: 23px 0 0;
+      color: #929bb0;
+      font-size: .8rem;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 28px 22px;
+        border-radius: 20px;
+      }
+
+      .zip-actions {
+        justify-content: flex-start;
+      }
+
+      .zip-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14v2M14 19h2M19 19h2v2h-2z"/>
+      </svg>
+    </div>
+    <h1>Link to QR Code</h1>
+    <p class="intro">Paste multiple links, one per line, to generate a separate QR code for each one.</p>
+    <form id="qr-form" novalidate>
+      <label for="links-input">Your links (one per line)</label>
+      <textarea id="links-input" inputmode="url" placeholder="https://example.com&#10;https://another-example.com" aria-describedby="message" required></textarea>
+      <button type="submit">Generate QR Codes</button>
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="zip-actions" id="zip-actions" hidden>
+      <button class="zip-button" id="download-zip" type="button">Download all as ZIP</button>
+    </div>
+    <section class="result" id="results" aria-label="Generated QR codes" hidden></section>
+
+    <p class="note">Each QR code is 160 × 160 pixels. Enter one link per line.</p>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    const form = document.getElementById("qr-form");
+    const input = document.getElementById("links-input");
+    const message = document.getElementById("message");
+    const results = document.getElementById("results");
+    const zipActions = document.getElementById("zip-actions");
+    const zipButton = document.getElementById("download-zip");
+    let qrPngFiles = [];
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      message.removeAttribute("data-state");
+      results.replaceChildren();
+      results.hidden = true;
+      zipActions.hidden = true;
+      qrPngFiles = [];
+
+      const links = input.value
+        .split(/\r?\n/)
+        .map((value, index) => ({ value: value.trim(), lineNumber: index + 1 }))
+        .filter((link) => link.value);
+
+      if (links.length === 0) {
+        message.textContent = "Please enter at least one link, with one link per line.";
+        input.focus();
+        return;
+      }
+
+      if (typeof QRCode === "undefined") {
+        message.textContent = "The QR code library could not be loaded. Check your internet connection and try again.";
+        return;
+      }
+
+      const validLinks = [];
+      const failedLines = [];
+      links.forEach((link) => {
+        try {
+          const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(link.value) ? link.value : `https://${link.value}`);
+          if (url.protocol !== "http:" && url.protocol !== "https:") {
+            failedLines.push(link.lineNumber);
+            return;
+          }
+          validLinks.push({ url, lineNumber: link.lineNumber });
+        } catch {
+          failedLines.push(link.lineNumber);
+        }
+      });
+
+      validLinks.forEach(({ url, lineNumber }, index) => {
+        const item = document.createElement("article");
+        item.className = "qr-item";
+
+        const heading = document.createElement("h2");
+        heading.textContent = `QR Code ${index + 1}`;
+
+        const linkText = document.createElement("p");
+        linkText.className = "qr-item-url";
+        linkText.textContent = url.href;
+
+        const frame = document.createElement("div");
+        frame.className = "qr-frame";
+
+        const qrContainer = document.createElement("div");
+        qrContainer.className = "qr-code-image-container";
+
+        try {
+          new QRCode(qrContainer, {
+            text: url.href,
+            width: 160,
+            height: 160,
+            colorDark: "#17213b",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } catch {
+          failedLines.push(lineNumber);
+          return;
+        }
+
+        const canvas = qrContainer.querySelector("canvas");
+        if (!canvas) {
+          failedLines.push(lineNumber);
+          return;
+        }
+
+        frame.append(qrContainer);
+
+        const download = document.createElement("a");
+        download.className = "download";
+        download.download = `qr-code-${lineNumber}.png`;
+        const pngDataUrl = canvas.toDataURL("image/png");
+        download.href = pngDataUrl;
+        download.textContent = "Download PNG";
+        qrPngFiles.push({
+          name: download.download,
+          base64: pngDataUrl.split(",")[1]
+        });
+
+        item.append(heading, linkText, frame, download);
+        results.append(item);
+      });
+
+      const generatedCount = results.children.length;
+      results.hidden = generatedCount === 0;
+      zipActions.hidden = generatedCount < 2;
+      if (generatedCount === 0) {
+        message.textContent = `No QR codes could be generated. Check the links on line${failedLines.length === 1 ? "" : "s"} ${failedLines.join(", ")}.`;
+        return;
+      }
+
+      message.dataset.state = "success";
+      message.textContent = failedLines.length
+        ? `Generated ${generatedCount} QR code${generatedCount === 1 ? "" : "s"}. Could not use the link${failedLines.length === 1 ? "" : "s"} on line${failedLines.length === 1 ? "" : "s"} ${failedLines.join(", ")}.`
+        : `Generated ${generatedCount} QR code${generatedCount === 1 ? "" : "s"}.`;
+    });
+
+    zipButton.addEventListener("click", async () => {
+      const files = qrPngFiles.slice();
+      if (files.length < 2) {
+        message.removeAttribute("data-state");
+        message.textContent = "Generate at least two QR codes before creating a ZIP file.";
+        return;
+      }
+
+      if (typeof JSZip === "undefined") {
+        message.removeAttribute("data-state");
+        message.textContent = "The ZIP library could not be loaded. Check your internet connection and try again.";
+        return;
+      }
+
+      zipButton.disabled = true;
+      zipButton.textContent = "Creating ZIP...";
+      try {
+        const zip = new JSZip();
+        files.forEach(({ name, base64 }) => {
+          zip.file(name, base64, { base64: true });
+        });
+
+        const archive = await zip.generateAsync({ type: "blob" });
+        const objectUrl = URL.createObjectURL(archive);
+        const download = document.createElement("a");
+        download.href = objectUrl;
+        download.download = "qr-codes.zip";
+        document.body.append(download);
+        download.click();
+        download.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+        message.dataset.state = "success";
+        message.textContent = `Downloaded ${files.length} PNG files in qr-codes.zip.`;
+      } catch (error) {
+        console.error("Could not create the QR code ZIP archive:", error);
+        message.removeAttribute("data-state");
+        message.textContent = "Could not create the ZIP file. Please try again.";
+      } finally {
+        zipButton.disabled = false;
+        zipButton.textContent = "Download all as ZIP";
+      }
+    });
+  </script>
+</body>
+</html>
